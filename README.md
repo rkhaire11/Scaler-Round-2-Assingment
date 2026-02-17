@@ -2,14 +2,14 @@
 
 BrainBolt is a real-time, adaptive quiz platform that adjusts difficulty based on user performance. It features a streak system, dynamic scoring, and live leaderboards powered by Redis.
 
-## 🚀 Tech Stack
+## Tech Stack
 - **Frontend**: Next.js 15 (App Router), React 19, Tailwind CSS v4
 - **Backend**: Next.js API Routes
 - **Database**: PostgreSQL (via Prisma ORM)
 - **Cache/Real-time**: Redis (for Leaderboards)
 - **Containerization**: Docker & Docker Compose
 
-## 🛠️ Setup & Installation
+## Setup & Installation
 
 ### Prerequisites
 - Node.js 18+
@@ -44,7 +44,7 @@ npm run dev
 ```
 Open [http://localhost:3000](http://localhost:3000) to start the quiz.
 
-## 🧠 Adaptive Engine
+## Adaptive Engine
 The core of BrainBolt is its adaptive algorithm (`src/lib/adaptive-engine.ts`):
 - **Difficulty Range**: 1.0 - 10.0
 - **Dynamic Adjustment**: Difficulty increases on correct answers, decreases on wrong ones.
@@ -54,12 +54,12 @@ The core of BrainBolt is its adaptive algorithm (`src/lib/adaptive-engine.ts`):
   - Streak multipliers boost score (capped at 2.0x).
   - **Decay**: Inactivity > 1 hour resets streak.
 
-## 🏆 Leaderboards
+## Leaderboards
 Powered by Redis Sorted Sets for O(log N) real-time ranking:
 - **Top Scores**: `/api/leaderboard/score`
 - **Top Streaks**: `/api/leaderboard/streak`
 
-## 📂 Project Structure
+## Project Structure
 ```
 ├── prisma/             # DB Schema & Seeds
 ├── public/             # Static assets
