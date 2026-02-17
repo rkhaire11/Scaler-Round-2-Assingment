@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  createdAt DateTime @default(now())
+
+  // Aggregated Stats
+  bestStreak Int @default(0)
+  totalScore Float @default(0)
+
+  // Relations
+  sessions    GameSession[]
+  answerLogs  AnswerLog[]
+  leaderboardScore LeaderboardScore?
+  leaderboardStreak LeaderboardStreak?
+}
+
+model Question {
+  id            String   @id @default(uuid())
+  content       String
+  difficulty    Float    // 1.0 to 10.0
+  options       Json     // Array of strings or objects {id, text}
+  correctAnswer String   // The correct option text or ID
+  tags          String[]
+
+  answerLogs AnswerLog[]
+}
+
+// Active session state for a user
+model GameSession {
+  id                String   @id @default(uuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id])
+  
+  currentStreak     Int      @default(0)
+  currentDifficulty Float    @default(5.0)
+  score             Float    @default(0)
+  
+  // Anti-ping-pong history: stores last N results to determine stability
+  // format: [{isCorrect: boolean, difficulty: number, timestamp: number}]
+  history           Json     @default("[]") 
+  
+  updatedAt         DateTime @updatedAt
+}
+
+model AnswerLog {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  questionId    String
+  question      Question @relation(fields: [questionId], references: [id])
+  
+  difficulty    Float
+  isCorrect     Boolean
+  scoreDelta    Float
+  streakAtAnswer Int
+  
+  createdAt     DateTime @default(now())
+}
+
+// Persistent Leaderboard Tables (Sync with Redis)
+model LeaderboardScore {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id])
+  score     Float
+  updatedAt DateTime @updatedAt
+}
+
+model LeaderboardStreak {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id])
+  streak    Int
+  updatedAt DateTime @updatedAt
+}
